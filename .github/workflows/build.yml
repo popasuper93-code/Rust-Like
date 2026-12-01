@@ -8,9 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Find project folder
+      - name: Find project folder (unzip if needed)
         run: |
           f=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n1)
+          if [ -z "$f" ]; then
+            z=$(find . -name '*.zip' -not -path './.git/*' | head -n1)
+            if [ -n "$z" ]; then
+              echo "Unzipping $z"
+              mkdir -p _src && unzip -o -q "$z" -d _src
+              f=$(find _src -name settings.gradle.kts | head -n1)
+            fi
+          fi
           if [ -z "$f" ]; then
             echo "settings.gradle.kts NOT FOUND. Repo files:"
             find . -not -path './.git/*' -type f | head -50
